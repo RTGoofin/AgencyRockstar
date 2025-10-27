@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DG Rockstar Soundboard — 80s Arena Edition</title>
+<style>
+  /* ====== Theme ====== */
+  :root{
+    --bg1:#0a0c10;
+    --bg2:#0f1220;
+    --panel:#141a26;
+    --chrome:#1b2230;
+    --pad:#1a2231;
+    --pad-hover:#223047;
+    --pad-active:#2c3f61;
+    --neon:#8af5ff;         /* cyan neon accent */
+    --neon2:#ff80d5;        /* magenta neon accent */
+    --text:#e8f2ff;
+    --muted:#99a9c4;
+    --ghost:#2a3446;
+  }
+  html,body{height:100%}
+  body{
+    margin:0; background: radial-gradient(1200px 600px at 15% -10%, #162035 0%, var(--bg1) 35%), 
+                         radial-gradient(900px 500px at 100% 10%, #221533 0%, var(--bg2) 40%),
+                         linear-gradient(180deg, #0a0c10 0%, #0f1220 100%);
+    color:var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* ====== Header / Controls ====== */
+  header{
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    padding:14px 16px; background:linear-gradient(180deg, var(--panel), #101522);
+    border-bottom:1px solid #1f2836; box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  }
+  .brand{
+    display:flex; align-items:center; gap:12px;
+  }
+  .logo{
+    width:22px; height:22px; border-radius:6px;
+    background: conic-gradient(from 180deg, var(--neon), var(--neon2), var(--neon));
+    box-shadow: 0 0 18px rgba(138,245,255,.35), inset 0 0 10px rgba(0,0,0,.4);
+  }
+  h1{font-size:16px; margin:0; letter-spacing:.4px; text-transform:uppercase;}
+  .controls{margin-left:auto; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .control{
+    background:linear-gradient(180deg, #121826, #0f1521);
+    border:1px solid #222c3f; padding:8px 10px; border-radius:10px; display:flex; align-items:center; gap:8px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.02);
+  }
+  .control label{font-size:12px; color:var(--muted)}
+  input[type="range"]{width:140px}
+  .btn{
+    appearance:none; border:1px solid #2b364d; background:#131a27; color:var(--text);
+    padding:10px 14px; border-radius:10px; font-weight:700; letter-spacing:.3px; cursor:pointer;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-accent{
+    border-color:#2b4a6b; background:#0f2030; color:#cfeeff;
+    box-shadow: 0 0 0 2px rgba(138,245,255,.12);
+  }
+  /* ====== Grid ====== */
+  main{padding:18px 14px;}
+  .grid{
+    max-width:1100px; margin:0 auto; display:grid; gap:14px;
+    grid-template-columns: repeat(3, 1fr);  /* 3 columns fixed */
+  }
+  /* Cluster rows: 5 rows × 3 pads = 15 */
+  .cluster-title{
+    grid-column: 1 / -1;
+    color: var(--muted); font-size:13px; letter-spacing:.4px; text-transform:uppercase;
+    margin-top:10px; margin-bottom:-2px; padding-left:6px;
+  }
+  .pad{
+    position:relative;
+    background:linear-gradient(180deg, var(--pad), #152030);
+    border:1px solid #263448; border-radius:16px; padding:14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.02);
+    display:flex; flex-direction:column; gap:10px; min-height:120px;
+  }
+  .pad:hover{background:linear-gradient(180deg, var(--pad-hover), #1a293d);}
+  .pad.playing{border-color:#2b6ea3; box-shadow: 0 0 0 2px rgba(138,245,255,.25), 0 12px 34px rgba(0,0,0,.45);}
+  .pad-btn{
+    flex:1;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:12px; border:1px solid #2a3a53;
+    background:linear-gradient(180deg, #20324a, #1a2940);
+    color:#d8ecff; font-size:16px; font-weight:900; letter-spacing:.5px; text-transform:uppercase;
+    cursor:pointer; padding:18px 12px; text-align:center;
+    text-shadow: 0 0 12px rgba(138,245,255,.25);
+  }
+  .pad-btn:active{transform: translateY(1px)}
+  .pad-meta{display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted)}
+  .file-name{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:75%;}
+  /* Subtle 'Load' action */
+  .load-link{
+    position:absolute; top:10px; right:10px; font-size:11px; color:#6d7f9d;
+    background:transparent; border:1px dashed var(--ghost); padding:4px 8px; border-radius:8px; cursor:pointer;
+    opacity:.6;
+  }
+  .load-link:hover{opacity:.9; color:#cfe2ff; border-color:#3a4861;}
+  /* Footer */
+  footer{padding:10px 14px; text-align:center; color:var(--muted); font-size:12px;}
+  @media (min-width: 900px){
+    .grid{gap:16px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"></div>
+    <h1>DG Rockstar Soundboard — 80s Arena Edition</h1>
+  </div>
+  <div class="controls">
+    <div class="control"><label>Volume</label><input id="vol" type="range" min="0" max="1" step="0.01" value="0.9"></div>
+    <div class="control"><label>One‑shot</label><input id="oneShot" type="checkbox" checked></div>
+    <div class="control"><label>Solo Mode</label><input id="soloMode" type="checkbox"></div>
+    <button class="btn btn-accent" id="stopAll">Stop All</button>
+  </div>
+</header>
+
+<main>
+  <div class="grid" id="grid">
+    <!-- Cluster titles ensure visual grouping per row -->
+    <div class="cluster-title">RFP</div>
+    <div class="pad" data-label="RFP: Full"></div>
+    <div class="pad" data-label="RFP: R1"></div>
+    <div class="pad" data-label="RFP: R2"></div>
+
+    <div class="cluster-title">C-C-C</div>
+    <div class="pad" data-label="C-C-C: Full"></div>
+    <div class="pad" data-label="C-C-C: R1"></div>
+    <div class="pad" data-label="C-C-C: R2"></div>
+
+    <div class="cluster-title">M-T-J-T</div>
+    <div class="pad" data-label="M-T-J-T: Full"></div>
+    <div class="pad" data-label="M-T-J-T: R1"></div>
+    <div class="pad" data-label="M-T-J-T: R2"></div>
+
+    <div class="cluster-title">I-T-E</div>
+    <div class="pad" data-label="I-T-E: Full"></div>
+    <div class="pad" data-label="I-T-E: R1"></div>
+    <div class="pad" data-label="I-T-E: R2"></div>
+
+    <div class="cluster-title">T-I-W</div>
+    <div class="pad" data-label="T-I-W: Full"></div>
+    <div class="pad" data-label="T-I-W: R1"></div>
+    <div class="pad" data-label="T-I-W: R2"></div>
+  </div>
+</main>
+
+<footer>
+  Works offline. Tap the pad label to play. <em>One‑shot</em> restarts from the beginning. <em>Solo Mode</em> stops other pads.
+  Use the subtle <strong>Load</strong> tag on each pad to assign audio (MP3/WAV).
+</footer>
+
+<script>
+(function(){
+  const pads = [];
+  const vol = document.getElementById('vol');
+  const oneShot = document.getElementById('oneShot');
+  const solo = document.getElementById('soloMode');
+  const grid = document.getElementById('grid');
+  document.getElementById('stopAll').onclick = stopAll;
+
+  // Build each pad UI
+  Array.from(grid.querySelectorAll('.pad')).forEach((padEl, i) => {
+    const label = padEl.dataset.label || ('Pad ' + (i+1));
+    // subtle load link
+    const load = document.createElement('button');
+    load.className = 'load-link';
+    load.textContent = 'Load';
+    load.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'audio/*';
+      input.style.display = 'none';
+      document.body.appendChild(input);
+      input.addEventListener('change', ()=>{
+        if(input.files.length){
+          const file = input.files[0];
+          const url = URL.createObjectURL(file);
+          audio.src = url;
+          fileName.textContent = file.name;
+          // iOS requires user gesture; ensure audio can init
+          audio.load();
+        }
+        document.body.removeChild(input);
+      });
+      input.click();
+    });
+
+    // big label button (plays)
+    const btn = document.createElement('div');
+    btn.className = 'pad-btn';
+    btn.textContent = label;
+    btn.addEventListener('click', ()=>{
+      if(!audio.src){ flash(btn, 'Load audio'); return; }
+      if(solo.checked) stopAll();
+      audio.volume = parseFloat(vol.value);
+      if(oneShot.checked){
+        try { audio.currentTime = 0; } catch(e){}
+        audio.play();
+        padEl.classList.add('playing');
+      }else{
+        if(audio.paused){ audio.play(); padEl.classList.add('playing'); }
+        else { audio.pause(); padEl.classList.remove('playing'); }
+      }
+    });
+
+    // filename / meta
+    const meta = document.createElement('div');
+    meta.className = 'pad-meta';
+    const fileName = document.createElement('div'); fileName.className = 'file-name'; fileName.textContent = '—';
+    const dur = document.createElement('div'); dur.innerHTML = '&nbsp;';
+    meta.appendChild(fileName); meta.appendChild(dur);
+
+    // audio element (JS-only)
+    const audio = new Audio();
+    audio.preload = 'auto';
+    audio.volume = parseFloat(vol.value);
+    audio.addEventListener('ended', ()=>{
+      padEl.classList.remove('playing');
+      if(!audio.loop) audio.currentTime = 0;
+    });
+    audio.addEventListener('loadedmetadata', ()=>{
+      if(isFinite(audio.duration)){
+        dur.textContent = formatTime(audio.duration);
+      }
+    });
+
+    padEl.appendChild(load);
+    padEl.appendChild(btn);
+    padEl.appendChild(meta);
+    pads.push({padEl, btn, audio});
+  });
+
+  function stopAll(){
+    pads.forEach(p=>{
+      p.audio.pause();
+      p.audio.currentTime = 0;
+      p.padEl.classList.remove('playing');
+    });
+  }
+  vol.addEventListener('input', ()=>{
+    const v = parseFloat(vol.value);
+    pads.forEach(p=> p.audio.volume = v);
+  });
+
+  function formatTime(sec){
+    const m = Math.floor(sec/60);
+    const s = Math.floor(sec%60);
+    return m + ':' + String(s).padStart(2,'0');
+  }
+  function flash(el, text){
+    const old = el.textContent;
+    el.textContent = text;
+    setTimeout(()=> el.textContent = old, 900);
+  }
+})();
+</script>
+</body>
+</html>
